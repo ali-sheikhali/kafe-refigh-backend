@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+from app.users.routes import router as users_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -10,7 +12,4 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-
-@app.get("/")
-def root():
-    return {"message": "Restaurant API is running"}
+app.include_router(users_router)
