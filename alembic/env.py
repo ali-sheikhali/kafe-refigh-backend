@@ -8,6 +8,9 @@ from alembic import context
 from app.core.database import Base
 from app.core.config import settings
 
+# Import all models so SQLAlchemy knows about them
+from app.users.models import UsersModels
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
