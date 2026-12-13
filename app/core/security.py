@@ -26,7 +26,7 @@ def create_access_token(user_id: int):
 
 # --------------------------- decoded access token --------------------------- #
 
-def decoded_access_token(token: str):
+def decode_access_token(token: str):
     try:
         return jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
     except jwt.InvalidTokenError:

@@ -4,9 +4,13 @@ from app.users.models import UsersModels
 from app.core.database import get_db
 from sqlalchemy.orm import Session
 from fastapi.responses import JSONResponse
-
+from app.core.security import create_access_token
 
 router = APIRouter(tags=["login"], prefix="/login")
+
+# ---------------------------------------------------------------------------- #
+#                                 login section                                #
+# ---------------------------------------------------------------------------- #
 
 
 @router.post("")
@@ -23,11 +27,16 @@ async def users_login(request: UserLoginSchema, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
                             detail="username or password is incorrect")
 
+    token = create_access_token(user.id)
+
     return JSONResponse(status_code=status.HTTP_200_OK,
                         content={"message": "Login successful",
-                                 "user": {"id": user.id, "username": user.username, "role": user.role}})
+                                 "user": {"id": user.id, "username": user.username, "role": user.role, "token": token}})
 
 
+# ---------------------------------------------------------------------------- #
+#                               register section                               #
+# ---------------------------------------------------------------------------- #
 @router.post("/register")
 async def add_new_users(request: UserCreateSchema, db: Session = Depends(get_db)):
 
