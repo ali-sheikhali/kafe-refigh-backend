@@ -4,7 +4,7 @@ from app.users.models import UsersModels
 from app.core.database import get_db
 from sqlalchemy.orm import Session
 from fastapi.responses import JSONResponse
-from app.core.security import create_access_token
+from app.core.security import create_access_token, get_current_user
 
 router = APIRouter(tags=["login"], prefix="/login")
 
@@ -60,3 +60,10 @@ async def add_new_users(request: UserCreateSchema, db: Session = Depends(get_db)
     return JSONResponse(status_code=status.HTTP_201_CREATED,
                         content={"message": "User created successfully",
                                  "user": {"id": new_user.id, "username": new_user.username, "role": new_user.role}})
+
+
+@router.get("/me")
+async def get_me(
+    current_user = Depends(get_current_user)
+):
+    return current_user

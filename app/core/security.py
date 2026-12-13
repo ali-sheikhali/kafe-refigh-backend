@@ -1,7 +1,10 @@
 import jwt
 from datetime import datetime, timedelta, timezone
 from app.core.config import settings
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
+security = HTTPBearer()
 ALGORITHM = "HS256"
 
 # --------------------------- access token section --------------------------- #
@@ -31,3 +34,20 @@ def decode_access_token(token: str):
         return jwt.decode(token, settings.SECRET_KEY, algorithms=[ALGORITHM])
     except jwt.InvalidTokenError:
         return None
+
+
+# ----------------------------- get current user ----------------------------- #
+def get_current_user(
+        credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    token = credentials.credentials
+
+    payload = decode_access_token(token)
+
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+
+    return payload
