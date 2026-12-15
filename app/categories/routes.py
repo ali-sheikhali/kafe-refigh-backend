@@ -43,3 +43,27 @@ def create_category(request: NewCategoriesSchema, db: Session = Depends(get_db),
     db.commit()
     db.refresh(new_category)
     return new_category
+
+# ---------------------------------------------------------------------------- #
+#                                delete category                               #
+# ---------------------------------------------------------------------------- #
+
+@router.delete("/{category_id}")
+def delete_category(category_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    category = db.query(CategoriesModel).filter(CategoriesModel.id == category_id).first()
+
+    if category is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail= "category not found"
+        )
+
+    db.delete(category)
+    db.commit()
+
+    return JSONResponse(
+        status_code=status.HTTP_200_OK,
+        content={
+            "message": "Category deleted successfully"
+        }
+    )
