@@ -53,3 +53,50 @@ def create_product(request:NewProductSchema ,db: Session = Depends(get_db), curr
     db.refresh(new_product)
 
     return new_product
+
+
+# ---------------------------------------------------------------------------- #
+#                                 edit products                                #
+# ---------------------------------------------------------------------------- #
+
+@router.patch("/{product_id}", response_model=ProductResponseSchema)
+def edit_product(
+    product_id: int,
+    request: EditProductSchema,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+
+    # Find product
+    product = db.query(ProductsModel).filter(
+        ProductsModel.id == product_id
+    ).first()
+
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found"
+        )
+
+    # Check category if category_id is provided
+    if request.category_id is not None:
+        category = db.query(CategoriesModel).filter(
+            CategoriesModel.id == request.category_id
+        ).first()
+
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Category not found"
+            )
+
+    # Update provided fields
+    update_data = request.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(product, key, value)
+
+    db.commit()
+    db.refresh(product)
+
+    return product
