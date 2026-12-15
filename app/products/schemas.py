@@ -6,10 +6,29 @@ class ProductResponseSchema(BaseModel):
     id: int
     category_id: int
     product_name: str
-    product_description: str
+    product_description: str | None
     price: int
     quantity: int
     is_active: bool
-    image_url: str
+    image_url: str | None
     created_at: datetime
-    created_at: datetime
+    updated_at: datetime
+
+
+class NewProductSchema(BaseModel):
+    category_id: int = Field(..., gt=0, description="category id")
+    product_name: str = Field(..., min_length=2,
+                              max_length=150, description="product name")
+
+    product_description: str | None = Field(
+    default=None,
+    min_length=2,
+    max_length=500
+)
+    price: int = Field(..., ge=0, description="price of product")
+    quantity: int = Field(..., ge=0, description="quantity of product")
+
+
+
+class NewProductResponseSchema(ProductResponseSchema):
+    pass

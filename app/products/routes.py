@@ -24,3 +24,32 @@ def read_products(db: Session = Depends(get_db), current_user=Depends(get_curren
         )
     
     return products
+
+
+# ---------------------------------------------------------------------------- #
+#                                add new product                               #
+# ---------------------------------------------------------------------------- #
+@router.post("/", response_model=NewProductResponseSchema)
+def create_product(request:NewProductSchema ,db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+
+    category_check = db.query(CategoriesModel).filter(CategoriesModel.id == request.category_id).first()
+
+    if not category_check:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="category not found"
+            )  
+    new_product = ProductsModel(
+        category_id=request.category_id,
+        product_name=request.product_name,
+        product_description=request.product_description,
+        price=request.price,
+        quantity=request.quantity,
+        is_active=True
+    )
+
+    db.add(new_product)
+    db.commit()
+    db.refresh(new_product)
+
+    return new_product
