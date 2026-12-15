@@ -100,3 +100,27 @@ def edit_product(
     db.refresh(product)
 
     return product
+
+
+# ---------------------------------------------------------------------------- #
+#                                delete product                                #
+# ---------------------------------------------------------------------------- #
+@router.delete("/{product_id}")
+def delete_product(product_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    product = db.query(ProductsModel).filter(
+        ProductsModel.id == product_id
+    ).first()
+
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found"
+        )
+
+    db.delete(product)
+    db.commit()
+
+    return JSONResponse(
+        status_code=status.HTTP_200_OK,
+        content={"message": "Product deleted successfully"}
+    )
