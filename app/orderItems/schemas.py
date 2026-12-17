@@ -1,4 +1,10 @@
-from pydantic import BaseModel, ConfigDict, Field
+
+from pydantic import BaseModel, Field, ConfigDict
+
+
+class OrderItemCreateSchema(BaseModel):
+    food_id: int
+    quantity: int = Field(..., gt=0)
 
 
 class OrderItemsResponseSchema(BaseModel):
@@ -13,16 +19,6 @@ class OrderItemsResponseSchema(BaseModel):
     subtotal: int
 
 
-class OrderItemCreateSchema(BaseModel):
-    food_id: int
-    quantity: int = Field(..., gt=0, description="quantity of order")
-
-
-class OrderItemsCreateSchema(BaseModel):
-    order_id: int
-    items: list[OrderItemCreateSchema]
-
-
 class EditOrderItemCreateSchema(BaseModel):
     food_id: int | None = None
-    quantity: int | None = Field(None, gt=0, description="quantity of order")    
+    quantity: int | None = Field(None, gt=0)

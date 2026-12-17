@@ -1,32 +1,39 @@
+
 from datetime import datetime
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.orderItems.schemas import (
+    OrderItemCreateSchema,
+    OrderItemsResponseSchema,
+)
+
+
+class OrdersCreateSchema(BaseModel):
+    customer_name: str = Field(..., max_length=100)
+    customer_phone: str = Field(..., min_length=11, max_length=11)
+    address: str
+    items: list[OrderItemCreateSchema] = Field(..., min_length=1)
 
 
 class OrdersResponseSchema(BaseModel):
-    id: int = Field(...)
-    customer_name: str = Field(..., description="Name of the customer")
-    customer_phone: str = Field(..., description="Phone number of the customer")
-    address: str = Field(..., description="Address of the customer")
-    total_price: float = Field(..., description="Total price of the order")
-    status: str = Field(..., description="Status of the order")
-    created_at: datetime = Field(..., description="Timestamp when the order was created")
-    updated_at: datetime | None = Field(
-    default=None,
-    description="Timestamp when the order was last updated"
-    )
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    customer_name: str
+    customer_phone: str
+    address: str
+    total_price: int
+    status: Literal["confirmed", "cancelled"]
+    created_at: datetime
+    updated_at: datetime | None = None
+    items: list[OrderItemsResponseSchema]
+
+
 class OrdersCreateResponseSchema(OrdersResponseSchema):
     pass
 
-class OrdersCreateSchema(BaseModel):
-    customer_name: str = Field(..., description="Name of the customer")
-    customer_phone: str = Field(..., description="Phone number of the customer")
-    address: str = Field(..., description="Address of the customer")
-    total_price: float = Field(..., description="Total price of the order")
-
 
 class OrdersUpdateSchema(BaseModel):
-    customer_name: str | None = None
-    customer_phone: str | None = None
-    address: str | None = None
-    total_price: float | None = None
-    status: str | None = None
+    status: Literal["confirmed", "cancelled"] | None = None
