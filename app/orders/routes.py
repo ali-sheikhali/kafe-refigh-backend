@@ -43,3 +43,26 @@ def create_order(request: OrdersCreateSchema, db: Session = Depends(get_db)):
     return new_order
 
 
+# ---------------------------------------------------------------------------- #
+#                                  edit order                                  #
+# ---------------------------------------------------------------------------- #
+@router.patch("/{order_id}", response_model=OrdersResponseSchema)
+def update_order(order_id: int, request: OrdersUpdateSchema, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    order = db.query(OrdersModel).filter(OrdersModel.id == order_id).first()
+
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found"
+        )
+
+    update_data = request.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(order, key, value)
+
+
+    db.commit()
+    db.refresh(order)
+
+    return order

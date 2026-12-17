@@ -22,3 +22,11 @@ class OrdersCreateSchema(BaseModel):
     customer_phone: str = Field(..., description="Phone number of the customer")
     address: str = Field(..., description="Address of the customer")
     total_price: float = Field(..., description="Total price of the order")
+
+
+class OrdersUpdateSchema(BaseModel):
+    customer_name: str | None = None
+    customer_phone: str | None = None
+    address: str | None = None
+    total_price: float | None = None
+    status: str | None = None
