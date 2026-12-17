@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.users.models import UsersModels
 from app.categories.models import CategoriesModel
 from app.products.models import ProductsModel
+from app.orders.models import OrdersModel
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
