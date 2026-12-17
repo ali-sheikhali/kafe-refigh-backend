@@ -1,6 +1,7 @@
 
 from sqlalchemy import Column, Integer, String, ForeignKey
 from app.core.database import Base
+from sqlalchemy.orm import relationship
 
 
 class OrderItemsModel(Base):
@@ -15,3 +16,8 @@ class OrderItemsModel(Base):
     unit_price = Column(Integer, nullable=False)
     quantity = Column(Integer, nullable=False)
     subtotal = Column(Integer, nullable=False)
+
+    order = relationship(
+        "OrdersModel",
+        back_populates="items"
+    )
