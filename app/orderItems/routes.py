@@ -32,6 +32,7 @@ def read_order_items(order_id: int, db: Session = Depends(get_db), current_user=
 # ---------------------------------------------------------------------------- #
 @router.post("/")
 def create_order_items(
+
     request: OrderItemsCreateSchema,
     db: Session = Depends(get_db)
 ):
@@ -90,3 +91,55 @@ def create_order_items(
         db.refresh(item)
 
     return created_items
+
+
+# ---------------------------------------------------------------------------- #
+#                               edit order items                               #
+# ---------------------------------------------------------------------------- #
+@router.patch("/{order_item_id}", response_model=OrderItemsResponseSchema)
+def update_order_item(
+    order_item_id: int,
+    request: EditOrderItemCreateSchema,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    order_item = db.query(OrderItemsModel).filter(
+        OrderItemsModel.id == order_item_id
+    ).first()
+
+    if not order_item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order item not found"
+        )
+
+    # Check food
+    food = db.query(ProductsModel).filter(
+        ProductsModel.id == request.food_id
+    ).first()
+
+    if not food:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Food ID {request.food_id} not found"
+        )
+
+    if request.quantity <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Quantity must be greater than zero"
+        )
+
+    # Update order item
+    order_item.food_id = food.id
+    order_item.food_name = food.product_name
+    order_item.unit_price = food.price
+    order_item.quantity = request.quantity
+    order_item.subtotal = food.price * request.quantity
+
+    db.commit()
+    db.refresh(order_item)
+
+    return order_item
+
+

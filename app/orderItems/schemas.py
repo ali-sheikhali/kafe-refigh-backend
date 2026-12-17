@@ -21,3 +21,8 @@ class OrderItemCreateSchema(BaseModel):
 class OrderItemsCreateSchema(BaseModel):
     order_id: int
     items: list[OrderItemCreateSchema]
+
+
+class EditOrderItemCreateSchema(BaseModel):
+    food_id: int | None = None
+    quantity: int | None = Field(None, gt=0, description="quantity of order")    
