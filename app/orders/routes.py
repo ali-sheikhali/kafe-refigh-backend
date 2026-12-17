@@ -48,6 +48,7 @@ def create_order(request: OrdersCreateSchema, db: Session = Depends(get_db)):
 # ---------------------------------------------------------------------------- #
 @router.patch("/{order_id}", response_model=OrdersResponseSchema)
 def update_order(order_id: int, request: OrdersUpdateSchema, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+
     order = db.query(OrdersModel).filter(OrdersModel.id == order_id).first()
 
     if not order:
@@ -66,3 +67,25 @@ def update_order(order_id: int, request: OrdersUpdateSchema, db: Session = Depen
     db.refresh(order)
 
     return order
+
+
+# ---------------------------------------------------------------------------- #
+#                                 delete order                                 #
+# ---------------------------------------------------------------------------- #
+@router.delete("/{order_id}")
+def delete_order(order_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    order = db.query(OrdersModel).filter(OrdersModel.id == order_id).first()
+
+    if not order:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found"
+        )
+
+    db.delete(order)
+    db.commit()
+
+    return JSONResponse(
+        status_code=status.HTTP_200_OK,
+        content={"message": "Order deleted successfully"}
+    )
