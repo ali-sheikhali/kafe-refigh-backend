@@ -12,7 +12,12 @@ from app.orderItems.schemas import (
 
 class OrdersCreateSchema(BaseModel):
     customer_name: str = Field(..., max_length=100)
-    customer_phone: str = Field(..., min_length=11, max_length=11)
+    customer_phone: str = Field(
+        ...,
+        min_length=11,
+        max_length=11,
+        pattern=r"^09\d{9}$"
+    )
     address: str
     items: list[OrderItemCreateSchema] = Field(..., min_length=1)
 
