@@ -1,0 +1,24 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from fastapi.responses import JSONResponse
+from app.core.database import get_db
+from app.orders.models import OrdersModel
+from app.orders.schemas import * 
+from app.core.security import get_current_user
+
+router = APIRouter(tags=["orders"], prefix="/orders")
+
+# ---------------------------------------------------------------------------- #
+#                                all orders list                               #
+# ---------------------------------------------------------------------------- #
+@router.get("/", response_model=list[OrdersResponseSchema])
+def read_orders(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    orders = db.query(OrdersModel).all()
+
+    if not orders:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Orders not found"
+        )
+    
+    return orders
