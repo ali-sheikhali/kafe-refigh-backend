@@ -2,7 +2,7 @@
 from pydantic import BaseModel, Field, ConfigDict
 
 
-class OrderItemCreateSchema(BaseModel):
+class OrderItemsCreateSchema(BaseModel):
     food_id: int
     quantity: int = Field(..., gt=0)
 

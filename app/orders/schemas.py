@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.orderItems.schemas import (
-    OrderItemCreateSchema,
+    OrderItemsCreateSchema,
     OrderItemsResponseSchema,
 )
 
@@ -19,7 +19,7 @@ class OrdersCreateSchema(BaseModel):
         pattern=r"^09\d{9}$"
     )
     address: str
-    items: list[OrderItemCreateSchema] = Field(..., min_length=1)
+    items: list[OrderItemsCreateSchema] = Field(..., min_length=1)
 
 
 class OrdersResponseSchema(BaseModel):
