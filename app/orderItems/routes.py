@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from fastapi.responses import JSONResponse
 from app.core.database import get_db
 from app.orderItems.models import OrderItemsModel
-from app.orderItems.schemas import * 
+from app.orderItems.schemas import *
 from app.core.security import get_current_user
 from app.products.models import ProductsModel
 from app.orders.models import OrdersModel
@@ -16,14 +16,15 @@ router = APIRouter(tags=["order_items"], prefix="/order_items")
 # ---------------------------------------------------------------------------- #
 @router.get("/{order_id}", response_model=list[OrderItemsResponseSchema])
 def read_order_items(order_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    order_items = db.query(OrderItemsModel).filter(OrderItemsModel.order_id == order_id).all()
+    order_items = db.query(OrderItemsModel).filter(
+        OrderItemsModel.order_id == order_id).all()
 
     if not order_items:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Order items not found"
         )
-    
+
     return order_items
 
 
@@ -137,9 +138,14 @@ def update_order_item(
     order_item.quantity = request.quantity
     order_item.subtotal = food.price * request.quantity
 
+    order = order_item.order
+
+
+    order.total_price = sum(
+    item.subtotal for item in order.items
+    )
+
     db.commit()
     db.refresh(order_item)
 
     return order_item
-
-
