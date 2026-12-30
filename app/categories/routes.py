@@ -13,7 +13,7 @@ router = APIRouter(tags=["categories"], prefix="/categories")
 #                              show all categories                             #
 # ---------------------------------------------------------------------------- #
 @router.get("/")
-def read_categories(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+def read_categories(db: Session = Depends(get_db)):
     categories = db.query(CategoriesModel).all()
 
     if categories is None:
