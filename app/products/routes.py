@@ -14,8 +14,8 @@ router = APIRouter(tags=["products"], prefix="/products")
 #                               get all products                               #
 # ---------------------------------------------------------------------------- #
 @router.get("/", response_model=list[ProductResponseSchema])
-def read_products(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
-    products = db.query(ProductsModel).all()
+def read_products(db: Session = Depends(get_db)):
+    products = db.query(ProductsModel).order_by(ProductsModel.id.asc()).all()
 
     if not products:
         raise HTTPException(
@@ -23,6 +23,37 @@ def read_products(db: Session = Depends(get_db), current_user=Depends(get_curren
             detail="Products not found"
         )
     
+    return products
+
+
+# ---------------------------------------------------------------------------- #
+#                            get products by category                          #
+# ---------------------------------------------------------------------------- #
+@router.get("/category/{category_id}", response_model=list[ProductResponseSchema])
+def read_products_by_category(category_id: int, db: Session = Depends(get_db)):
+    category = db.query(CategoriesModel).filter(
+        CategoriesModel.id == category_id
+    ).first()
+
+    if not category:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="category not found"
+        )
+
+    products = (
+        db.query(ProductsModel)
+        .filter(ProductsModel.category_id == category_id)
+        .order_by(ProductsModel.id.asc())
+        .all()
+    )
+
+    if not products:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Products not found"
+        )
+
     return products
 
 
