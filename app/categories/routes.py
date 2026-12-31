@@ -16,7 +16,7 @@ router = APIRouter(tags=["categories"], prefix="/categories")
 def read_categories(db: Session = Depends(get_db)):
     categories = db.query(CategoriesModel).order_by(CategoriesModel.id.asc()).all()
 
-    if categories is None:
+    if not categories:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Categories not found")
     return categories
